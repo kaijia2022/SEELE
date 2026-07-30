@@ -1,0 +1,49 @@
+# Unreal generated directories
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# Visual Studio
+.vs/
+*.VC.db
+*.VC.opendb
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build-system generated files
+*.sln
+*.xcodeproj
+*.xcworkspace
+Makefile
+
+# IDEs
+.idea/
+.vscode/
+
+# Compiled files
+*.dll
+*.exe
+*.pdb
+*.obj
+*.lib
+*.exp
+*.ilk
+*.iobj
+*.ipdb
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Unreal autosaves and crash data
+Saved/Autosaves/
+Saved/Crashes/
+Saved/Logs/
+
+# Packaged builds
+Builds/
+StagedBuilds/
