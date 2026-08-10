@@ -17,7 +17,8 @@ public class SEELE : ModuleRules
 			"AIModule",
 			"StateTreeModule",
 			"GameplayStateTreeModule",
-			"UMG",
+            "GameplayTags",
+            "UMG",
 			"Slate"
 		});
 
