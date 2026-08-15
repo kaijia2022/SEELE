@@ -184,6 +184,27 @@ void ASEELECharacter::SetupPlayerInputComponent(
             &ASEELECharacter::StopSprinting
         );
     }
+
+    if (InteractAction)
+    {
+        EnhancedInputComponent->BindAction(
+            InteractAction,
+            ETriggerEvent::Started,
+            this,
+            &ASEELECharacter::Interact
+        );
+    }
+    else
+    {
+        UE_LOG(
+            LogTemp,
+            Error,
+            TEXT(
+                "InteractAction is not assigned on %s."
+            ),
+            *GetName()
+        );
+    }
 }
 
 void ASEELECharacter::Move(
@@ -295,4 +316,14 @@ void ASEELECharacter::GetLifetimeReplicatedProps(
         ASEELECharacter,
         bIsSprinting
     );
+}
+
+void ASEELECharacter::Interact(
+    const FInputActionValue& Value
+)
+{
+    if (IsValid(InteractionComponent))
+    {
+        InteractionComponent->TryInteract();
+    }
 }

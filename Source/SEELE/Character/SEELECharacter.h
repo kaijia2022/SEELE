@@ -77,6 +77,8 @@ protected:
     void SetSprintingLocally(bool bNewSprinting);
     void ApplyMovementSpeed();
 
+    void Interact(const FInputActionValue& Value);
+
     UFUNCTION(Server, Reliable)
     void ServerSetSprinting(bool bNewSprinting);
 
@@ -158,6 +160,14 @@ protected:
     UPROPERTY(
         EditDefaultsOnly,
         BlueprintReadOnly,
+        Category = "Input",
+        meta = (AllowPrivateAccess = "true")
+    )
+    TObjectPtr<UInputAction> InteractAction;
+
+    UPROPERTY(
+        EditDefaultsOnly,
+        BlueprintReadOnly,
         Category = "Movement",
         meta = (AllowPrivateAccess = "true", ClampMin = "0.0")
     )
@@ -175,4 +185,5 @@ protected:
         ReplicatedUsing = OnRep_IsSprinting
     )
     bool bIsSprinting = false;
+
 };
