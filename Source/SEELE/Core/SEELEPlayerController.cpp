@@ -5,6 +5,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "InputMappingContext.h"
+#include "Blueprint/UserWidget.h"
 
 ASEELEPlayerController::ASEELEPlayerController()
 {
@@ -77,4 +78,21 @@ void ASEELEPlayerController::BeginPlay()
         TEXT("Added gameplay input mapping context for %s."),
         *GetName()
     );
+
+    if (
+        IsLocalController() &&
+        PlayerHUDWidgetClass
+        )
+    {
+        PlayerHUDWidget =
+            CreateWidget<UUserWidget>(
+                this,
+                PlayerHUDWidgetClass
+            );
+
+        if (PlayerHUDWidget)
+        {
+            PlayerHUDWidget->AddToViewport();
+        }
+    }
 }

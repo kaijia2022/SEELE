@@ -27,4 +27,15 @@ protected:
         Category = "Input"
     )
     TObjectPtr<UInputMappingContext> DefaultGameplayMappingContext;
+
+    UPROPERTY(
+        EditDefaultsOnly,
+        BlueprintReadOnly,
+        Category = "UI",
+        meta = (AllowPrivateAccess = "true")
+    )
+    TSubclassOf<UUserWidget> PlayerHUDWidgetClass;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UUserWidget> PlayerHUDWidget;
 };

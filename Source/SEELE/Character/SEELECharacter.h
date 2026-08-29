@@ -74,6 +74,12 @@ protected:
     void StartSprinting(const FInputActionValue& Value);
     void StopSprinting(const FInputActionValue& Value);
 
+    void StartJumping(const FInputActionValue& Value);
+    void StopJumpingInput(const FInputActionValue& Value);
+
+    void StartCrouching(const FInputActionValue& Value);
+    void StopCrouching(const FInputActionValue& Value);
+
     void SetSprintingLocally(bool bNewSprinting);
     void ApplyMovementSpeed();
 
@@ -168,6 +174,14 @@ protected:
     UPROPERTY(
         EditDefaultsOnly,
         BlueprintReadOnly,
+        Category = "Input",
+        meta = (AllowPrivateAccess = "true")
+    )
+    TObjectPtr<UInputAction> CrouchAction;
+
+    UPROPERTY(
+        EditDefaultsOnly,
+        BlueprintReadOnly,
         Category = "Movement",
         meta = (AllowPrivateAccess = "true", ClampMin = "0.0")
     )
@@ -180,6 +194,21 @@ protected:
         meta = (AllowPrivateAccess = "true", ClampMin = "0.0")
     )
     float SprintSpeed = 600.0f;
+
+    /* Debug Drop Begin */
+    UPROPERTY(
+        EditDefaultsOnly,
+        BlueprintReadOnly,
+        Category = "Input",
+        meta = (AllowPrivateAccess = "true")
+    )
+    TObjectPtr<UInputAction> DropTestAction;
+
+    void DropFirstItemForTesting(
+        const FInputActionValue& Value
+    );
+    /* Debug Drop End */
+
 
     UPROPERTY(
         ReplicatedUsing = OnRep_IsSprinting

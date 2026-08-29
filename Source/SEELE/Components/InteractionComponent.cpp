@@ -228,6 +228,7 @@ void UInteractionComponent::SetFocusedActor(
         );
 
     if (!bActorChanged && !bTextChanged)
+
     {
         return;
     }
@@ -357,3 +358,4 @@ void UInteractionComponent::ServerRequestInteract_Implementation(
         OwnerPawn
     );
 }
+

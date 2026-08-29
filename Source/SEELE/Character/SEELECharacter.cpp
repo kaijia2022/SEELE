@@ -10,6 +10,7 @@
 #include "../Components/InteractionComponent.h"
 #include "../Components/InventoryComponent.h"
 #include "../Components/SurvivalNeedsComponent.h"
+#include "../Items/ItemDefinition.h"
 
 #include "EnhancedInputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -41,6 +42,9 @@ ASEELECharacter::ASEELECharacter()
     Movement->MaxWalkSpeed = WalkSpeed;
     Movement->JumpZVelocity = 500.0f;
     Movement->AirControl = 0.25f;
+    Movement->GetNavAgentPropertiesRef().bCanCrouch = true;
+    Movement->MaxWalkSpeedCrouched = 180.0f;
+
 
     FirstPersonCamera =
         CreateDefaultSubobject<UCameraComponent>(
@@ -150,14 +154,14 @@ void ASEELECharacter::SetupPlayerInputComponent(
             JumpAction,
             ETriggerEvent::Started,
             this,
-            &ACharacter::Jump
+            &ASEELECharacter::StartJumping
         );
 
         EnhancedInputComponent->BindAction(
             JumpAction,
             ETriggerEvent::Completed,
             this,
-            &ACharacter::StopJumping
+            &ASEELECharacter::StopJumpingInput
         );
     }
 
@@ -205,7 +209,152 @@ void ASEELECharacter::SetupPlayerInputComponent(
             *GetName()
         );
     }
+
+    if (CrouchAction)
+    {
+        EnhancedInputComponent->BindAction(
+            CrouchAction,
+            ETriggerEvent::Started,
+            this,
+            &ASEELECharacter::StartCrouching
+        );
+
+        EnhancedInputComponent->BindAction(
+            CrouchAction,
+            ETriggerEvent::Completed,
+            this,
+            &ASEELECharacter::StopCrouching
+        );
+    }
+    
+
+    /* Debug Drop Begin */
+    if (DropTestAction)
+    {
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT(
+                "Binding DropTestAction: %s"
+            ),
+            *GetNameSafe(
+                DropTestAction.Get()
+            )
+        );
+
+        EnhancedInputComponent->BindAction(
+            DropTestAction.Get(),
+            ETriggerEvent::Started,
+            this,
+            &ASEELECharacter::
+            DropFirstItemForTesting
+        );
+    }
+    else
+    {
+        UE_LOG(
+            LogTemp,
+            Error,
+            TEXT(
+                "DropTestAction is NOT assigned!"
+            )
+        );
+    }
+    /* Debug Drop End */
 }
+
+
+/* Debug Drop Begin */
+void ASEELECharacter::DropFirstItemForTesting(
+    const FInputActionValue& Value
+)
+{
+    UE_LOG(
+        LogTemp,
+        Warning,
+        TEXT(
+            "G PRESSED: DropFirstItemForTesting on %s"
+        ),
+        *GetName()
+    );
+
+    if (!IsValid(InventoryComponent))
+    {
+        UE_LOG(
+            LogTemp,
+            Error,
+            TEXT(
+                "Drop failed: InventoryComponent invalid"
+            )
+        );
+
+        return;
+    }
+
+    const TArray<FInventoryEntry> Entries =
+        InventoryComponent->GetEntries();
+
+    UE_LOG(
+        LogTemp,
+        Warning,
+        TEXT(
+            "Inventory has %d stacks"
+        ),
+        Entries.Num()
+    );
+
+    if (Entries.IsEmpty())
+    {
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT(
+                "%s has nothing to drop."
+            ),
+            *GetName()
+        );
+
+        return;
+    }
+
+    const FInventoryEntry& FirstEntry =
+        Entries[0];
+
+    if (
+        !IsValid(
+            FirstEntry.ItemDefinition.Get()
+        ) ||
+        FirstEntry.Quantity <= 0
+        )
+    {
+        UE_LOG(
+            LogTemp,
+            Error,
+            TEXT(
+                "First inventory entry is invalid."
+            )
+        );
+
+        return;
+    }
+
+    UE_LOG(
+        LogTemp,
+        Warning,
+        TEXT(
+            "Requesting drop: %s x1"
+        ),
+        *GetNameSafe(
+            FirstEntry.ItemDefinition.Get()
+        )
+    );
+
+    InventoryComponent->RequestDropItem(
+        FirstEntry.ItemDefinition.Get(),
+        1
+    );
+}
+/* Debug Drop End */
 
 void ASEELECharacter::Move(
     const FInputActionValue& Value
@@ -245,6 +394,11 @@ void ASEELECharacter::StartSprinting(
     const FInputActionValue& Value
 )
 {
+    if (bIsCrouched)
+    {
+        return;
+    }
+
     SetSprintingLocally(true);
 
     if (!HasAuthority())
@@ -326,4 +480,48 @@ void ASEELECharacter::Interact(
     {
         InteractionComponent->TryInteract();
     }
+}
+
+void ASEELECharacter::StartJumping(
+    const FInputActionValue& Value
+)
+{
+    if (bIsCrouched)
+    {
+        return;
+    }
+
+    Jump();
+}
+
+void ASEELECharacter::StopJumpingInput(
+    const FInputActionValue& Value
+)
+{
+    StopJumping();
+}
+
+void ASEELECharacter::StartCrouching(
+    const FInputActionValue& Value
+)
+{
+    // Do not remain in sprint state while crouched.
+    if (bIsSprinting)
+    {
+        SetSprintingLocally(false);
+
+        if (!HasAuthority())
+        {
+            ServerSetSprinting(false);
+        }
+    }
+
+    Crouch();
+}
+
+void ASEELECharacter::StopCrouching(
+    const FInputActionValue& Value
+)
+{
+    UnCrouch();
 }

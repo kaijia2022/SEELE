@@ -101,7 +101,7 @@ private:
 
     /** Temporary on-screen prompt until the real HUD is built. */
     UPROPERTY(EditDefaultsOnly, Category = "Interaction|Debug")
-    bool bShowDebugPrompt = true;
+    bool bShowDebugPrompt = false;
 
     /**
      * Local-only. Do not mark this property Replicated.

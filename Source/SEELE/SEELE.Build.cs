@@ -19,8 +19,9 @@ public class SEELE : ModuleRules
 			"GameplayStateTreeModule",
             "GameplayTags",
             "UMG",
-			"Slate"
-		});
+			"Slate",
+            "NetCore"
+        });
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });
 
